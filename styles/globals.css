@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --scada-bg:     #0b0f14;
+  --scada-panel:  #111720;
+  --scada-border: #1e2a38;
+  --scada-dim:    #2a3a4a;
+  --scada-muted:  #4a6070;
+  --scada-text:   #b8d0e0;
+  --scada-bright: #e0eef8;
+  --ok:    #22c55e;
+  --warn:  #f59e0b;
+  --alarm: #ef4444;
+  --trip:  #a855f7;
+  --blue:  #38bdf8;
+  --teal:  #2dd4bf;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--scada-bg);
+  color: var(--scada-text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ── Scanline CRT overlay ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.06) 2px,
+    rgba(0,0,0,0.06) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Grid dot background ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(56,189,248,0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Panel card ── */
+.scada-panel {
+  background: var(--scada-panel);
+  border: 1px solid var(--scada-border);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.scada-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56,189,248,0.4), transparent);
+}
+
+/* ── KPI tile ── */
+.kpi-tile {
+  background: var(--scada-panel);
+  border: 1px solid var(--scada-border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  position: relative;
+  transition: border-color 0.3s;
+}
+.kpi-tile.ok    { border-left: 3px solid var(--ok); }
+.kpi-tile.warn  { border-left: 3px solid var(--warn); }
+.kpi-tile.alarm { border-left: 3px solid var(--alarm); }
+.kpi-tile.blue  { border-left: 3px solid var(--blue); }
+.kpi-tile.teal  { border-left: 3px solid var(--teal); }
+
+/* ── Status dot ── */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.dot.ok    { background: var(--ok);    box-shadow: 0 0 6px var(--ok); }
+.dot.warn  { background: var(--warn);  box-shadow: 0 0 6px var(--warn); }
+.dot.alarm { background: var(--alarm); box-shadow: 0 0 8px var(--alarm); animation: pulse 1s ease-in-out infinite; }
+.dot.trip  { background: var(--trip);  box-shadow: 0 0 10px var(--trip); animation: pulse 0.6s ease-in-out infinite; }
+
+/* ── Alarm row blink ── */
+@keyframes alm-blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.alarm-row-warn  { animation: alm-blink 2s ease-in-out infinite; }
+.alarm-row-alarm { animation: alm-blink 1.2s ease-in-out infinite; }
+
+/* ── Bar track ── */
+.bar-track { background: var(--scada-dim); border-radius: 2px; height: 5px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 2px; transition: width 0.6s ease, background 0.3s; }
+
+/* ── Mimic single line ── */
+.mimic-line { stroke: var(--scada-muted); stroke-width: 1.5px; }
+.mimic-live { stroke: var(--ok); stroke-width: 2px; }
+.mimic-dead { stroke: var(--alarm); stroke-width: 1.5px; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--scada-bg); }
+::-webkit-scrollbar-thumb { background: var(--scada-dim); border-radius: 3px; }
+
+/* ── Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { font-size: 10px; color: var(--scada-muted); text-transform: uppercase; letter-spacing: 0.1em; padding: 6px 8px; border-bottom: 1px solid var(--scada-border); text-align: left; }
+.data-table td { padding: 6px 8px; border-bottom: 1px solid rgba(30,42,56,0.5); font-size: 11.5px; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(56,189,248,0.03); }
+
+/* ── Recharts override ── */
+.recharts-cartesian-grid line { stroke: rgba(30,42,56,0.8) !important; }
+.recharts-text { fill: #4a6070 !important; font-family: 'JetBrains Mono', monospace !important; font-size: 10px !important; }
+.recharts-tooltip-wrapper { font-family: 'JetBrains Mono', monospace !important; }
+.recharts-default-tooltip { background: #111720 !important; border: 1px solid #1e2a38 !important; border-radius: 4px !important; font-size: 11px !important; }
+
+/* ── Blink ── */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+.blink { animation: blink 1s step-start infinite; }
+
+/* ── Utility ── */
+.font-display { font-family: 'Share Tech Mono', monospace; }
+.label { font-size: 10px; color: var(--scada-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.value-lg { font-size: 22px; font-weight: 500; line-height: 1; }
+.value-md { font-size: 16px; font-weight: 500; }
+.tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.tag-ok    { background: rgba(34,197,94,0.12);  color: var(--ok);    border: 1px solid rgba(34,197,94,0.3); }
+.tag-warn  { background: rgba(245,158,11,0.12); color: var(--warn);  border: 1px solid rgba(245,158,11,0.3); }
+.tag-alarm { background: rgba(239,68,68,0.12);  color: var(--alarm); border: 1px solid rgba(239,68,68,0.3); }
+.tag-trip  { background: rgba(168,85,247,0.12); color: var(--trip);  border: 1px solid rgba(168,85,247,0.3); }
+.tag-blue  { background: rgba(56,189,248,0.1);  color: var(--blue);  border: 1px solid rgba(56,189,248,0.3); }
+
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.4; }
+}
